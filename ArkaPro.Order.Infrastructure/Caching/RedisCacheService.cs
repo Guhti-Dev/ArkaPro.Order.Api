@@ -25,7 +25,8 @@ public sealed class RedisCacheService : ICacheService, ICacheHealth, IDisposable
 {
     private const int FailureThreshold = 3;
     private static readonly TimeSpan OpenDuration    = TimeSpan.FromSeconds(30);
-    private static readonly TimeSpan EpochRefresh    = TimeSpan.FromSeconds(60);
+    // Curto: Order, Business e Customer dividem o prefixo e o epoch; quem não subiu o epoch percebe em até 10 s
+    private static readonly TimeSpan EpochRefresh    = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan LogThrottle     = TimeSpan.FromSeconds(30);
 
     private static readonly JsonSerializerOptions Json = CreateJson();
@@ -213,8 +214,30 @@ public sealed class RedisCacheService : ICacheService, ICacheHealth, IDisposable
         }
         catch (Exception ex) when (IsCacheFailure(ex))
         {
+            // Versão desconhecida: a chave sairia com v0 e poderia achar um dado antigo.
+            // Degradado → na próxima ida ao Redis o epoch sobe e descarta o cache anterior.
+            MarkDegraded();
             Failed(ex);
             return 0;
+        }
+    }
+
+    public async Task<long[]> GetVersionsAsync(Guid businessId, IReadOnlyList<CacheArea> areas, CancellationToken cancellationToken = default)
+    {
+        if (areas.Count == 0) return [];
+        var db = await TryGetDatabaseAsync();
+        if (db is null) return new long[areas.Count];
+        try
+        {
+            var values = await db.StringGetAsync(areas.Select(a => (RedisKey)VersionKey(businessId, a)).ToArray());
+            Succeeded();
+            return values.Select(v => v.HasValue && long.TryParse(v.ToString(), out var n) ? n : 0L).ToArray();
+        }
+        catch (Exception ex) when (IsCacheFailure(ex))
+        {
+            MarkDegraded();   // mesmo motivo do GetVersionAsync
+            Failed(ex);
+            return new long[areas.Count];
         }
     }
 

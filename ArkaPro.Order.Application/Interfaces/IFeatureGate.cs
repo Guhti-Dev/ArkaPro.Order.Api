@@ -25,6 +25,9 @@ public static class FeatureKeys
     /// <summary>Gráfico "Orçamentos do mês" no dashboard do app (só exibição; o app esconde quando desligado).</summary>
     public const string DashboardChart = "app.dashboard-chart";
 
+    /// <summary>Módulo Orçamento (orçamentos, serviços, categorias, análises com IA). Sem ele: 403 module_disabled.</summary>
+    public const string BudgetModule = "module.budget";
+
     /// <summary>Todos os conhecidos — o que fica liberado quando o painel não responde.</summary>
-    public static readonly IReadOnlyList<string> All = [AiBudgetAnalysis, Onboarding, DashboardChart];
+    public static readonly IReadOnlyList<string> All = [AiBudgetAnalysis, Onboarding, DashboardChart, BudgetModule];
 }

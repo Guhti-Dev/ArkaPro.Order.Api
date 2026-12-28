@@ -33,6 +33,7 @@ public static class DependencyInjection
             options.UseNpgsql(connectionString));
         services.AddScoped<MainDatabaseImporter>();
         services.AddScoped<OrderPurge>();
+        services.AddScoped<FinancialImport>();
 
         services.Configure<CloudflareR2Settings>(configuration.GetSection("CloudflareR2"));
         services.AddSingleton<IStorageService, CloudflareR2StorageService>();

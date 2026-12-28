@@ -26,6 +26,8 @@ public sealed class NoOpCacheService : ICacheService, ICacheHealth
     public Task<bool> TryAcquireAsync(string key, TimeSpan ttl, CancellationToken cancellationToken = default) => Task.FromResult(true);
 
     public Task<long> GetVersionAsync(Guid businessId, CacheArea area, CancellationToken cancellationToken = default) => Task.FromResult(0L);
+    public Task<long[]> GetVersionsAsync(Guid businessId, IReadOnlyList<CacheArea> areas, CancellationToken cancellationToken = default) =>
+        Task.FromResult(new long[areas.Count]);
 
     public Task BumpVersionsAsync(Guid businessId, IEnumerable<CacheArea> areas, CancellationToken cancellationToken = default) => Task.CompletedTask;
 }

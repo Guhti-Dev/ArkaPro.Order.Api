@@ -43,8 +43,10 @@ public sealed class CacheKeys
     public async Task<string> ForBusinessAsync(Guid businessId, string name, object? parameters, CancellationToken ct, params CacheArea[] areas)
     {
         var sb = new StringBuilder($"{Schema}:biz:{businessId}:{name}");
-        foreach (var area in areas)
-            sb.Append(':').Append(area.ToString().ToLowerInvariant()[0]).Append(await _cache.GetVersionAsync(businessId, area, ct));
+        // Todas as versões numa ida só ao Redis (MGET)
+        var versions = areas.Length == 0 ? [] : await _cache.GetVersionsAsync(businessId, areas, ct);
+        for (var i = 0; i < areas.Length; i++)
+            sb.Append(':').Append(areas[i].ToString().ToLowerInvariant()[0]).Append(versions[i]);
         if (parameters is not null) sb.Append(':').Append(Hash(JsonSerializer.Serialize(parameters)));
         return sb.ToString();
     }

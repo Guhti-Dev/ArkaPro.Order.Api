@@ -51,6 +51,9 @@ public interface ICacheService
     /// <summary>Versão atual da área da empresa (0 quando ainda não houve mudança ou sem cache).</summary>
     Task<long> GetVersionAsync(Guid businessId, CacheArea area, CancellationToken cancellationToken = default);
 
+    /// <summary>Versões de várias áreas numa ida só ao Redis (MGET), na ordem pedida.</summary>
+    Task<long[]> GetVersionsAsync(Guid businessId, IReadOnlyList<CacheArea> areas, CancellationToken cancellationToken = default);
+
     /// <summary>Invalida tudo da área da empresa (as chaves antigas expiram sozinhas pelo TTL).</summary>
     Task BumpVersionsAsync(Guid businessId, IEnumerable<CacheArea> areas, CancellationToken cancellationToken = default);
 }
